@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
+### Added
+
+- `accent` in a recipe: a second colour for the focus ring and the focused field edge, apart from `primary`. A preset without it rings focus in `primary`, as before.
+- The token `switch.thumbChecked`, the size of the thumb of a checked switch. It equals `switch.thumb` unless a preset sets it.
+
+### Changed
+
+- `primer` rings focus and the edge of a focused field in blue, with green primary buttons, as GitHub does. The blue stays when the app changes `primary`.
+- `geist` is set in Geist Sans and Geist Mono instead of Inter and the system monospace. Its fonts are `@fontsource/geist-sans` and `@fontsource/geist-mono`; the Nuxt module loads them and warns when they are missing.
+- `material` draws the switch at the size of Material 3: a track of 52 by 32 px, a thumb of 16 px that grows to 24 px when checked, and a dialog with corners of 28 px instead of 16 px.
+
+
 ## [0.3.3] - 2026-11-26
 
 ### Fixed

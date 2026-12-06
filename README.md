@@ -39,7 +39,7 @@
 
 ## Why
 
-PrimeVue showed how to split styles from components, but four things get in the way of a CRM. The theme is computed in the browser by JavaScript, so a server render can flash. Colours are part of the preset, and a new primary means eleven steps written by hand with no check of contrast. A theme is global, scoped tokens reach one component at most. Density and direction are not part of the model. Here the stylesheet is static, colours are an axis of their own with contrast tested for each, a subtree can take another preset, and density, ripple and RTL are switches.
+PrimeVue showed how to split styles from components, but four things get in the way of an app with many clients and brands. The theme is computed in the browser by JavaScript, so a server render can flash. Colours are part of the preset, and a new primary means eleven steps written by hand with no check of contrast. A theme is global, scoped tokens reach one component at most. Density and direction are not part of the model. Here the stylesheet is static, colours are an axis of their own with contrast tested for each, a subtree can take another preset, and density, ripple and RTL are switches.
 
 ## Quick start
 
@@ -68,8 +68,8 @@ const css = toCss(branded, { dark: 'system' })
 | `carbon` | IBM Carbon | square | filled fields, no frames | inset focus frame | IBM Plex Sans |
 | `ant` | Ant Design | 6 px, 32 px high | lines | thin halo, primary hover | system fonts |
 | `cupertino` | Apple Human Interface Guidelines | 10 px, spacious, filled fields | soft hairline shadows | wide halo, springy motion | system (SF) |
-| `primer` | GitHub Primer | 6 px, compact | frames, flat | inner focus, bar on the active link | system |
-| `geist` | Vercel Geist | 6 px, black primary | hairline rings instead of borders | grey halo | Inter |
+| `primer` | GitHub Primer | 6 px, compact | frames, flat | blue inner focus by green buttons, bar on the active link | system |
+| `geist` | Vercel Geist | 6 px, black primary | hairline rings instead of borders | grey halo | Geist Sans, Geist Mono |
 | `polaris` | Shopify Polaris | 8 px, bevelled buttons | cards with an edge shadow | grey active link | Inter |
 | `spectrum` | Adobe Spectrum | pill buttons, 2 px edges | lines | tiny switch, wide tabs | Source Sans 3 |
 | `lightning` | Salesforce Lightning | 4 px, compact | frames and flat shadows | glow focus, bar on the active link | system |
@@ -98,7 +98,7 @@ pnpm run build
 
 ## Status
 
-0.2, maintained. Public API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, the presets and the types. Token names may still change before 1.0.
+0.4, maintained. Public API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, the presets and the types. Token names may still change before 1.0.
 
 ## License
 

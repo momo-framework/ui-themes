@@ -7,6 +7,7 @@ import type { ComponentTokens, Density, Preset, Scheme, Semantic, Tone } from '.
 export interface Recipe {
   name: string
   primary: PrimaryInput
+  accent?: PrimaryInput
   surface: SurfaceInput
   status?: Partial<Record<'positive' | 'negative' | 'warning' | 'info', string>>
   font: { sans: string, mono: string }
@@ -103,6 +104,7 @@ export const COMPONENTS: Record<string, ComponentTokens> = {
     width: '2rem',
     height: '1.125rem',
     thumb: '0.875rem',
+    thumbChecked: '{switch.thumb}',
     track: '{border.default}',
     trackChecked: '{primary.solid}',
     trackBorderWidth: '0px',
@@ -215,6 +217,8 @@ export function createPreset(recipe: Recipe): Preset {
     warning: palette(status.warning),
     info: palette(status.info),
   }
+  const accent: Record<string, Scale> = recipe.accent === undefined ? {} : { accent: palette(primaryColor(recipe.accent)) }
+  const ring = recipe.accent === undefined ? 'primary' : 'accent'
   const tint = surfaceTint(recipe.surface)
   const density = DENSITY[recipe.density]
   const state = recipe.state ?? 'shade'
@@ -264,12 +268,12 @@ export function createPreset(recipe: Recipe): Preset {
       ripple: recipe.ripple ?? false,
       inputVariant: 'outlined',
     },
-    primitive: { palette: { neutral: neutralScale(tint.hue, tint.chroma), ...scales } },
+    primitive: { palette: { neutral: neutralScale(tint.hue, tint.chroma), ...scales, ...accent } },
     semantic: {
       ...semantic,
       colorScheme: {
-        light: withShadow(light(tones, state), recipe.elevation?.light),
-        dark: withShadow(dark(tones, state), recipe.elevation?.dark),
+        light: withShadow(light(tones, state, ring), recipe.elevation?.light),
+        dark: withShadow(dark(tones, state, ring), recipe.elevation?.dark),
       },
     } as Preset['semantic'],
     components,
@@ -282,7 +286,7 @@ function withShadow(scheme: Scheme, shadow?: Partial<Scheme['shadow']>): Scheme 
 
 type ToneName = 'primary' | 'positive' | 'negative' | 'warning' | 'info'
 
-function light(tones: string[], state: 'shade' | 'layer'): Scheme {
+function light(tones: string[], state: 'shade' | 'layer', ring: string): Scheme {
   const tone = (name: string): Tone => ({
     solid: `{${name}.600}`,
     solidHover: state === 'layer' ? `{${name}.600}` : `{${name}.700}`,
@@ -322,7 +326,7 @@ function light(tones: string[], state: 'shade' | 'layer'): Scheme {
       text: '{neutral.800}',
       border: '{neutral.300}',
     },
-    focus: { ring: '{primary.500}' },
+    focus: { ring: `{${ring}.500}` },
     backdrop: 'oklch(0.2 0 0 / 0.4)',
     shadow: {
       raised: '0 1px 2px oklch(0 0 0 / 0.06)',
@@ -332,7 +336,7 @@ function light(tones: string[], state: 'shade' | 'layer'): Scheme {
   }
 }
 
-function dark(tones: string[], state: 'shade' | 'layer'): Scheme {
+function dark(tones: string[], state: 'shade' | 'layer', ring: string): Scheme {
   const tone = (name: string): Tone => ({
     solid: `{${name}.400}`,
     solidHover: state === 'layer' ? `{${name}.400}` : `{${name}.300}`,
@@ -372,7 +376,7 @@ function dark(tones: string[], state: 'shade' | 'layer'): Scheme {
       text: '{neutral.200}',
       border: '{neutral.700}',
     },
-    focus: { ring: '{primary.400}' },
+    focus: { ring: `{${ring}.400}` },
     backdrop: 'oklch(0 0 0 / 0.6)',
     shadow: {
       raised: '0 1px 2px oklch(0 0 0 / 0.4)',

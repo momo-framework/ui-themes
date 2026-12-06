@@ -6,10 +6,10 @@ export const geist = createTheme(createPreset({
   primary: 'oklch(0.21 0 0)',
   surface: 'neutral',
   font: {
-    sans: 'Inter, "Noto Sans Armenian", system-ui, sans-serif',
-    mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
+    sans: 'Geist, "Geist Sans", "Noto Sans Armenian", system-ui, sans-serif',
+    mono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
-  fonts: ['@fontsource/inter/400.css', '@fontsource/inter/500.css', '@fontsource/inter/600.css', '@fontsource/noto-sans-armenian/400.css', '@fontsource/noto-sans-armenian/500.css', '@fontsource/noto-sans-armenian/600.css'],
+  fonts: ['@fontsource/geist-sans/400.css', '@fontsource/geist-sans/500.css', '@fontsource/geist-sans/600.css', '@fontsource/geist-mono/400.css', '@fontsource/noto-sans-armenian/400.css', '@fontsource/noto-sans-armenian/500.css', '@fontsource/noto-sans-armenian/600.css'],
   density: 'compact',
   radius: { sm: '4px', control: '6px', surface: '8px' },
   focus: { width: '2px', offset: '2px' },

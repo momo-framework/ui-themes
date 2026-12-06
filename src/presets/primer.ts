@@ -3,6 +3,7 @@ import { createPreset } from '../recipe.ts'
 export const primer = createPreset({
   name: 'primer',
   primary: 'oklch(0.55 0.15 150)',
+  accent: 'oklch(0.55 0.18 254)',
   surface: 'slate',
   font: {
     sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Armenian", sans-serif',
@@ -21,7 +22,7 @@ export const primer = createPreset({
   },
   components: {
     button: { fontWeight: '{font.weight.medium}', shadow: '0 1px 0 oklch(0 0 0 / 0.04)', outlineBorder: '{border.default}', pressedOffset: '0px' },
-    input: { background: '{surface.canvas}', borderColor: '{border.default}', borderBottomColor: '{border.default}', borderColorHover: '{border.strong}', focusShadow: 'inset 0 0 0 1px var(--_ring)' },
+    input: { background: '{surface.canvas}', borderColor: '{border.default}', borderBottomColor: '{border.default}', borderColorHover: '{border.strong}', borderColorFocus: '{focus.ring}', focusShadow: 'inset 0 0 0 1px var(--_ring)' },
     badge: { radius: '{radius.full}' },
     panel: { borderColor: '{border.default}' },
     table: { frameBorderColor: '{border.default}', headerBackground: '{surface.raised}', headerColor: '{text.default}', headerFontWeight: '{font.weight.strong}', headerFontSize: '{font.size.sm}', borderColor: '{border.default}' },

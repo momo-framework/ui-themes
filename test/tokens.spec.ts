@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toCss } from '../src/css.ts'
-import { material } from '../src/presets/index.ts'
+import { createTheme } from '../src/theme.ts'
+import { geist, material, primer } from '../src/presets/index.ts'
 import { definePreset, dt, flatten, resolve, token, variable } from '../src/tokens.ts'
 
 describe('tokens', () => {
@@ -41,6 +42,42 @@ describe('tokens', () => {
   })
 })
 
+describe('fidelity to the original systems', () => {
+  it('rings focus in the accent of Primer, not in its green primary', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const values = resolve(primer, scheme)
+      expect(values.get('--m-focus-ring')).toBe(values.get(scheme === 'light' ? '--m-accent-500' : '--m-accent-400'))
+      expect(values.get('--m-input-border-color-focus')).toBe(values.get('--m-focus-ring'))
+    }
+    expect(resolve(material, 'light').get('--m-focus-ring')).toBe(resolve(material, 'light').get('--m-primary-500'))
+  })
+
+  it('keeps the accent of Primer when the primary changes', () => {
+    const teal = resolve(createTheme(primer, { primary: 'teal' }), 'light')
+
+    expect(teal.get('--m-focus-ring')).toBe(resolve(primer, 'light').get('--m-focus-ring'))
+  })
+
+  it('sets Geist in Geist Sans and Geist Mono', () => {
+    expect(geist.semantic.font.sans.startsWith('Geist, "Geist Sans"')).toBe(true)
+    expect(geist.semantic.font.mono.startsWith('"Geist Mono"')).toBe(true)
+    expect(geist.options.fonts).toContain('@fontsource/geist-sans/400.css')
+  })
+
+  it('draws the switch and the dialog of Material at the sizes of M3', () => {
+    const flat = flatten(material).common
+
+    expect([flat.get('--m-switch-width'), flat.get('--m-switch-height'), flat.get('--m-switch-thumb'), flat.get('--m-switch-thumb-checked')]).toEqual(['3.25rem', '2rem', '1rem', '1.5rem'])
+    expect(flat.get('--m-dialog-radius')).toBe('1.75rem')
+  })
+
+  it('keeps the thumb of a switch one size when a preset gives no checked size', () => {
+    const light = resolve(primer, 'light')
+
+    expect(light.get('--m-switch-thumb-checked')).toBe(light.get('--m-switch-thumb'))
+  })
+})
+
 describe('css', () => {
   it('puts tokens on the root inside a layer and dark behind the system and the attribute', () => {
     const css = toCss(material)
@@ -51,10 +88,10 @@ describe('css', () => {
   })
 
   it('follows the options', () => {
-    const css = toCss(material, { dark: 'none', layer: false, prefix: 'crm', root: '.app' })
+    const css = toCss(material, { dark: 'none', layer: false, prefix: 'app', root: '.app' })
 
     expect(css.startsWith('.app {\n  color-scheme: light;')).toBe(true)
-    expect(css).toContain('--crm-text-muted: var(--crm-neutral-700);')
+    expect(css).toContain('--app-text-muted: var(--app-neutral-700);')
     expect(css).not.toContain('dark')
   })
 

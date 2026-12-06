@@ -48,9 +48,10 @@ export const material = createPreset({
       hoverShadow: '0 0 0 0.5rem color-mix(in oklab, {text.default} {state.hover}, transparent)',
     },
     switch: {
-      width: '2.5rem',
-      height: '1.5rem',
-      thumb: '0.875rem',
+      width: '3.25rem',
+      height: '2rem',
+      thumb: '1rem',
+      thumbChecked: '1.5rem',
       track: '{surface.sunken}',
       trackBorderWidth: '2px',
       trackBorderColor: '{border.strong}',
@@ -74,7 +75,7 @@ export const material = createPreset({
       itemRadius: '0px',
       itemPaddingX: '{space.lg}',
     },
-    dialog: { radius: '1rem', padding: '{space.xl}' },
+    dialog: { radius: '1.75rem', padding: '{space.xl}' },
     tooltip: { radius: '4px' },
     tabs: {
       gap: '0px',
