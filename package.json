@@ -7,7 +7,7 @@
   "homepage": "https://github.com/momo-framework/ui-themes",
   "repository": {
     "type": "git",
-    "url": "https://github.com/momo-framework/ui-themes.git"
+    "url": "git+https://github.com/momo-framework/ui-themes.git"
   },
   "type": "module",
   "sideEffects": false,
