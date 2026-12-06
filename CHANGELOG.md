@@ -1,0 +1,64 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## [0.3.3] - 2026-11-26
+
+### Fixed
+
+- `parse()` and `toHex()` read `lab()`, `lch()`, `oklab()` and `rgb()` next to hex and `oklch()`, percentages and alpha included. A production build minifies `oklch(1 0 0)` into `lab(100% 0 0)`, and every chart of momo-charts failed there with "is not a colour" while it worked under `nuxt dev`.
+
+## [0.3.2] - 2026-11-18
+
+### Fixed
+
+- `primaryColor` and `surfaceTint` read only their own names: `primary: 'constructor'` is a colour string again and `surface: 'toString'` throws the error of an unknown surface instead of taking a function as a tint.
+
+## [0.3.1] - 2026-11-08
+
+### Fixed
+
+- A selected row of a table is a light tint of the primary colour, `color-mix(in oklch, primary 8%, transparent)`, instead of the full `primary.subtle` that turned a dark table green under a bulk selection.
+
+## [0.3.0] - 2026-11-06
+
+### Added
+
+- Sixteen new design languages, twenty three in all: `cupertino`, `primer`, `geist`, `polaris`, `spectrum`, `lightning`, `clarity`, `fiori`, `bootstrap`, `mantine`, `chakra`, `soft`, `paper`, `brutal`, `terminal` and `classic`. They differ in the shape of controls, fields filled or underlined, edges or shadows on surfaces, focus as a halo, a dashed or dotted frame or a line, hard offset and bevelled shadows, the active link and the motion. Every one keeps the contrast with every colour and every grey in both schemes.
+
+## [0.2.0] - 2026-11-06
+
+### Changed
+
+- A preset is a design language now, not a colour. The presets `ani`, `sevan`, `aragats` and `garni` are replaced by `material` (default), `aura`, `lara`, `nora`, `fluent`, `carbon` and `ant`, which differ in the shape of buttons and fields, separation of surfaces by lines or shadows, hover by shade or state layer, focus as a ring, a halo, an inner frame or a line under the field, the active link of the navigation and the insets of menus.
+- `createPreset()` takes `primary` and `surface` by name or value, `state: 'layer'`, `ripple`, `elevation` and `fonts`. The option `neutral` is gone, use `surface`.
+
+### Added
+
+- `createTheme(preset, { primary, surface, density, ripple, inputVariant })`: colours, density, ripple and filled fields over any preset. 17 named colours in `colors`, 6 named greys in `surfaces`, `primary: 'noir'` for a monochrome theme, `surface: { light, dark }` for a grey per scheme. Every preset is tested with every colour and every grey in both schemes.
+- `light-dark(a, b)` in any token, `extend` for tokens of the app, `css` on a preset and on a component with `dt('path')` checked at build time, written into the `momo.preset` layer.
+- `dt(path, preset)` with the variable and the final value per scheme.
+- `toCss(preset, { scope })`: tokens for a part of the page that follow the scheme of the root or force their own.
+- Semantic tokens `focus.style`, `state.hover`, `state.pressed`, `ripple`, `shadow.floating`; component tokens for state layers, focus shadow of fields, the switch track, tabs, the navigation, the frame of tables and the insets of menus.
+- `preset.options` with the primary, surface, density, ripple, fields and fonts a preset was built with.
+
+## [0.1.1] - 2026-11-04
+
+### Fixed
+
+- The tint of `neutral()` fades towards white and black. A chroma that gives a cool grey in the middle made the light page of `ani` visibly blue; the page and the darkest surfaces are now close to pure grey and the contrast of every preset is unchanged within 0.1.
+
+## [0.1.0] - 2026-11-04
+
+### Added
+
+- Token model in three levels: `primitive` scales, `semantic` roles with `light` and `dark` schemes, tokens per component. References in braces become `var()`, an unknown reference fails with the preset and the path.
+- `palette()` and `neutral()`: scales on a fixed OKLCH lightness ladder, fitted to sRGB by lowering chroma.
+- `createPreset()` from a brand colour, greys, fonts, density and radii; `definePreset()` with deep overrides.
+- `toCss()` with a cascade layer, dark mode by OS setting, `data-theme` or both, any prefix and root.
+- Presets `ani`, `sevan`, `aragats`, `garni`, each tested for WCAG contrast in both schemes.
+- `contrast()`, `luminance()`, `resolve()` for tools and tests.

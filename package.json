@@ -1,0 +1,48 @@
+{
+  "name": "@anidzen/momo-themes",
+  "version": "0.3.3",
+  "description": "Design tokens of Momo UI: twenty three design languages as presets, primary and surface chosen apart, light and dark schemes, static CSS variables",
+  "license": "AGPL-3.0-or-later",
+  "author": "Vahe Sargsyan <w33bvGL>",
+  "homepage": "https://github.com/momo-framework/ui-themes",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/momo-framework/ui-themes.git"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepack": "pnpm run build"
+  },
+  "publishConfig": {
+    "registry": "https://reg.anidzen.com/repository/npm/"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint": "^10.14.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.3.5",
+    "vitest": "^5.1.0"
+  }
+}
