@@ -1,12 +1,15 @@
 <div align="center">
-  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px" alt="Anidzen Labs">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
-    @anidzen/momo-themes
+    @momo-framework/themes
   </h1>
 </div>
 
 <div align="center">
 
+  <a href="https://github.com/momo-framework/ui-themes/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui-themes/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9"/>
   <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
 
@@ -41,7 +44,7 @@ PrimeVue-ն ցույց տվեց, թե ինչպես առանձնացնել ոճե
 ## Արագ մեկնարկ
 
 ```ts
-import { createTheme, definePreset, material, toCss } from '@anidzen/momo-themes'
+import { createTheme, definePreset, material, toCss } from '@momo-framework/themes'
 
 const clinic = createTheme(material, { primary: 'teal', surface: { light: 'stone', dark: 'zinc' }, density: 'compact' })
 
@@ -81,7 +84,7 @@ const css = toCss(branded, { dark: 'system' })
 | `terminal` | կոնսոլներ և տերմինալներ | քառակուսի, խիտ | միայնակ գծեր | կետագծային ֆոկուս, առանց շարժման | IBM Plex Mono |
 | `classic` | իննսունականների աշխատասեղան | քառակուսի, թեքեզրով | ուռուցիկ և ներճկված եզրեր | կետավոր ներքին ֆոկուս, առանց շարժման | Tahoma, Verdana |
 
-Յուրաքանչյուր պրեսեթ իր տառատեսակների ֆայլերը թվարկում է `options.fonts`-ում․ `@anidzen/momo-nuxt`-ը միացնում է տեղադրվածները։
+Յուրաքանչյուր պրեսեթ իր տառատեսակների ֆայլերը թվարկում է `options.fonts`-ում․ `@momo-framework/nuxt`-ը միացնում է տեղադրվածները։
 
 ## Մշակում
 
@@ -105,5 +108,5 @@ pnpm run build
 
 <div align="center">
   <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
-  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
 </div>

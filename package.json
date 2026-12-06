@@ -1,5 +1,5 @@
 {
-  "name": "@anidzen/momo-themes",
+  "name": "@momo-framework/themes",
   "version": "0.3.3",
   "description": "Design tokens of Momo UI: twenty three design languages as presets, primary and surface chosen apart, light and dark schemes, static CSS variables",
   "license": "AGPL-3.0-or-later",
@@ -35,7 +35,7 @@
     "prepack": "pnpm run build"
   },
   "publishConfig": {
-    "registry": "https://reg.anidzen.com/repository/npm/"
+    "access": "public"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^5.10.0",
