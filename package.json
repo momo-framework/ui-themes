@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/themes",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Design tokens of Momo UI: twenty three design languages as presets, primary and surface chosen apart, light and dark schemes, static CSS variables",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",

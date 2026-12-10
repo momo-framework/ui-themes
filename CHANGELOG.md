@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-10
+
+### Added
+
+- The surface `surface.modal` and the token `dialog.background` that uses it: a dialog and a side panel cover the page with their own surface instead of the surface of popups. It is white in the light scheme and `neutral.925` in the dark one, one step above the page, as Fluent and Primer draw dialogs; menus, popovers and toasts stay on `surface.overlay`.
+
+### Changed
+
+- The backdrop of the dark scheme is 50% black instead of 60%: under a side panel the page stays readable and the panel no longer looks washed out against a black page.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added

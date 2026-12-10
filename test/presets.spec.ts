@@ -14,6 +14,7 @@ const PAIRS: [string, string, number][] = [
   ['text-subtle', 'surface-base', 4.5],
   ['text-subtle', 'surface-sunken', 4.5],
   ['text-default', 'surface-overlay', 7],
+  ['text-default', 'surface-modal', 7],
   ['text-inverse', 'surface-inverse', 7],
   ['border-strong', 'surface-base', 3],
   ['focus-ring', 'surface-canvas', 3],
@@ -68,6 +69,17 @@ describe.each(Object.values(presets))('$name', (preset) => {
 
       expect(order, scheme).toBe(true)
     }
+  })
+
+  it('keeps a dialog and a side panel close to the page they cover', () => {
+    const dark = resolve(preset, 'dark')
+    const light = resolve(preset, 'light')
+    const lightness = (values: Map<string, string>, name: string) => parse(get(values, name)).l
+
+    expect(lightness(dark, 'surface-modal') - lightness(dark, 'surface-base')).toBeLessThanOrEqual(0.03)
+    expect(lightness(dark, 'surface-modal')).toBeLessThanOrEqual(lightness(dark, 'surface-overlay'))
+    expect(lightness(light, 'surface-modal')).toBeGreaterThanOrEqual(lightness(light, 'surface-base'))
+    expect(get(dark, 'dialog-background')).toBe(get(dark, 'surface-modal'))
   })
 
   it('writes every colour as an opaque oklch()', () => {

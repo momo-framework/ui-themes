@@ -144,6 +144,7 @@ export const COMPONENTS: Record<string, ComponentTokens> = {
     itemPaddingX: '{space.sm}',
   },
   dialog: {
+    background: '{surface.modal}',
     width: { sm: '25rem', md: '35rem', lg: '50rem', xl: '72rem' },
     padding: '{space.lg}',
     radius: '{radius.surface}',
@@ -304,6 +305,7 @@ function light(tones: string[], state: 'shade' | 'layer', ring: string): Scheme 
       raised: '{neutral.25}',
       sunken: '{neutral.100}',
       overlay: '{neutral.0}',
+      modal: '{neutral.0}',
       hover: '{neutral.50}',
       active: '{neutral.100}',
       inverse: '{neutral.900}',
@@ -354,6 +356,7 @@ function dark(tones: string[], state: 'shade' | 'layer', ring: string): Scheme {
       raised: '{neutral.925}',
       sunken: '{neutral.1000}',
       overlay: '{neutral.900}',
+      modal: '{neutral.925}',
       hover: '{neutral.925}',
       active: '{neutral.900}',
       inverse: '{neutral.50}',
@@ -377,7 +380,7 @@ function dark(tones: string[], state: 'shade' | 'layer', ring: string): Scheme {
       border: '{neutral.700}',
     },
     focus: { ring: `{${ring}.400}` },
-    backdrop: 'oklch(0 0 0 / 0.6)',
+    backdrop: 'oklch(0 0 0 / 0.5)',
     shadow: {
       raised: '0 1px 2px oklch(0 0 0 / 0.4)',
       overlay: '0 16px 40px -8px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(1 0 0 / 0.04)',
