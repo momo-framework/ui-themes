@@ -21,6 +21,7 @@ export interface Scheme extends TokenTree {
     raised: string
     sunken: string
     overlay: string
+    modal: string
     hover: string
     active: string
     inverse: string
