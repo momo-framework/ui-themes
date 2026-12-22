@@ -96,6 +96,11 @@ export interface ComponentTokens extends TokenTree {
 
 export type Density = 'compact' | 'comfortable' | 'spacious'
 
+export interface ColoredRoles {
+  primary: Tone
+  focus: Scheme['focus']
+}
+
 export interface PresetOptions {
   primary: string
   surface: string | { hue: number, chroma: number } | { light: string | { hue: number, chroma: number }, dark: string | { hue: number, chroma: number } }
@@ -104,6 +109,8 @@ export interface PresetOptions {
   ripple?: boolean
   inputVariant?: 'outlined' | 'filled'
   outlined?: ComponentTokens
+  colored?: { light: ColoredRoles, dark: ColoredRoles } | undefined
+  greys?: Partial<Tone> | undefined
 }
 
 export interface Preset {

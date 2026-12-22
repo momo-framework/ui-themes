@@ -34,7 +34,7 @@
 - `createTheme(material, { primary: 'teal', surface: 'stone', density: 'compact' })` keeps the contrast: every preset is tested with every colour and every grey in both schemes, text from 4.5:1 to 7:1, edges and focus from 3:1
 - Three levels of tokens: `primitive`, `semantic` with `light` and `dark`, components; `{primary.600}` becomes `var(--m-primary-600)`, a reference to nothing fails the build
 - `light-dark(a, b)` in any token, `extend` for tokens of your own, `css` with `dt('button.radius')` for rules a preset adds, `dt()` for a token in JavaScript
-- `toCss()` writes a static stylesheet in a cascade layer, dark mode by OS, by `data-theme` or both; `scope` gives a part of the page its own theme
+- `toCss()` writes a static stylesheet in a cascade layer, dark mode by OS, by `data-theme` or both; `scope` gives a part of the page its own theme, `base` leaves in it only what differs from another preset: 848 bytes instead of 26,222 for a change of density
 - No runtime dependencies and no framework: the CSS is built in Node, at build time or by a server
 
 ## Why
@@ -86,6 +86,36 @@ const css = toCss(branded, { dark: 'system' })
 
 Every preset lists the stylesheets of its fonts in `options.fonts`; `@momo-framework/nuxt` adds the ones that are installed.
 
+## Storybook
+
+The Storybooks of Momo UI share one setup, and a package of your own can take it. `.storybook/main.ts` and `.storybook/preview.ts`:
+
+```ts
+import { fileURLToPath } from 'node:url'
+import { momoStorybook } from '@momo-framework/themes/storybook/main'
+
+export default momoStorybook({
+  root: fileURLToPath(new URL('..', import.meta.url)),
+})
+```
+
+```ts
+import { applyPreset } from '@momo-framework/ui'
+import { momoPreview } from '@momo-framework/themes/storybook/preview'
+import '@momo-framework/themes/storybook/stories.css'
+import '@momo-framework/themes/storybook/docs.css'
+
+export default { ...momoPreview({ paint: applyPreset }), tags: ['autodocs'] }
+```
+
+- The toolbar changes the preset, primary, surface, density, ripple, fields, scheme, direction and language of every story
+- `follow(app, config)` from `storybook/preview` passes the language of the toolbar to an app and stops when the app unmounts
+- `virtual:momo-story-icons` holds only the Lucide icons that the stories name
+- `momoManager(site)` from `storybook/manager` paints the frame of Storybook and translates it into Russian
+- `tags` stay in `preview.ts` itself: Storybook reads them from the source of the file, not from the result of a call
+
+It needs Storybook 11 and Vue 3.5. Storybook, Vue, React and `@iconify-json/lucide` are optional peers, so an app that takes only the tokens installs none of them.
+
 ## Development
 
 ```bash
@@ -98,7 +128,7 @@ pnpm run build
 
 ## Status
 
-0.4, maintained. Public API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, the presets and the types. Token names may still change before 1.0.
+0.5, maintained. Public API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, the presets and the types. Token names may still change before 1.0.
 
 ## License
 

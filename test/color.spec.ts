@@ -39,6 +39,16 @@ describe('colour', () => {
     expect(contrast('#ffffff', '#ffffff')).toBe(1)
   })
 
+  it('lays a transparent colour over the one below before it measures', () => {
+    expect(contrast('rgba(0, 0, 0, 0)', '#ffffff')).toBeCloseTo(1, 6)
+    expect(contrast('rgba(0, 0, 0, 0.5)', '#ffffff')).toBeCloseTo(contrast('#808080', '#ffffff'), 1)
+    expect(contrast('#00000080', '#ffffff')).toBeCloseTo(contrast('rgb(0 0 0 / 50%)', '#fff'), 1)
+    expect(contrast('#000000', 'rgb(255 255 255 / 0%)', '#000000')).toBeCloseTo(1, 6)
+    expect(() => contrast('#000000', 'rgba(255, 255, 255, 0.5)')).toThrow('is transparent: give the colour under it')
+    expect(() => contrast('#000000', '#ffffff80', '#ffffff80')).toThrow('is transparent')
+    expect(format(parse('#00000080'))).toBe('oklch(0 0 0 / 0.502)')
+  })
+
   it('lowers chroma, not lightness, to fit sRGB', () => {
     const wide = { l: 0.7, c: 0.37, h: 145 }
     const fitted = toGamut(wide)

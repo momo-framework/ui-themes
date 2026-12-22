@@ -6,6 +6,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-22
+
+### Added
+
+- The Storybook setup of Momo UI as entries of the package: `storybook/main`, `storybook/preview`, `storybook/manager`, `storybook/docs`, `storybook/language`, `storybook/icons` and two stylesheets, `storybook/stories.css` and `storybook/docs.css`. Eight repositories kept a copy each.
+- `virtual:momo-story-icons` gives a Storybook the Lucide icons that its stories name instead of the whole set.
+- Optional peers for these entries: `storybook`, `@storybook/vue3-vite`, `@storybook/addon-docs`, `vue`, `react`, `@iconify-json/lucide`. The tokens still need none of them.
+
+### Changed
+
+- The package no longer holds source maps, so the archive is 58 KB instead of 83 KB. The sources are in the repository under the tag of the release.
+
+## [0.5.0] - 2026-12-22
+
+### Added
+
+- `toCss(preset, { scope, base })` writes only the tokens that differ from `base`, one preset or a list, and the tokens built from them. A scope of `material` that changes the density takes 848 bytes instead of 26,222.
+- `contrast(foreground, background, page)`: the third colour lies under a transparent background.
+- `parse()` reads `#rgba` and `#rrggbbaa` and returns `alpha` when the colour is transparent.
+
+### Changed
+
+- `contrast()` lays a transparent foreground over the background before it measures: `rgba(0, 0, 0, 0)` on white is 1, it was 21. A transparent background without a page under it, and a transparent colour in `luminance()`, throw a `TypeError`.
+- Rules of a preset (`css`) written with `scope` stand in `@scope`, so they reach neither the page around the scope nor a scope inside it. A browser without `@scope` draws the scope without these rules, the tokens stay.
+- `flatten()` and `toCss()` fail on a reference that one scheme does not define, on a cycle of references and on two paths that give one variable, such as `fooBar` and `foo-bar`. The message names the paths and the scheme.
+
+### Fixed
+
+- `createTheme()` gives back the roles of the preset when a colour replaces `noir`. The light `primary.solid` stayed `{neutral.950}` after `material`, `noir`, `blue`.
+- One `surface` after a pair of `light` and `dark` colours both schemes. The dark scheme kept the grey of the pair.
+- `dt()` with a preset and `resolve()` read the preset once: 500 calls of `dt()` take 4 ms instead of 1,295 ms.
+
 ## [0.4.1] - 2026-12-10
 
 ### Added

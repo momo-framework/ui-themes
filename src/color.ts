@@ -2,6 +2,7 @@ export interface Oklch {
   l: number
   c: number
   h: number
+  alpha?: number
 }
 
 type Rgb = [number, number, number]
@@ -11,9 +12,9 @@ type Channel = [number, string | undefined]
 type Matrix = [Channels, Channels, Channels]
 
 const NUMBER = String.raw`([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(%|deg)?`
-const ALPHA = String.raw`(?:\s*[/,]\s*[-+]?[\d.]+%?)?`
+const ALPHA = String.raw`(?:\s*[/,]\s*([-+]?(?:\d+\.?\d*|\.\d+))(%)?)?`
 const FUNCTION = new RegExp(String.raw`^(oklch|oklab|lch|lab|rgba?)\(\s*${NUMBER}\s*,?\s*${NUMBER}\s*,?\s*${NUMBER}${ALPHA}\s*\)$`, 'i')
-const HEX = /^#([\da-f]{3}|[\da-f]{6})$/i
+const HEX = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i
 
 const D50: Channels = [0.3457 / 0.3585, 1, (1 - 0.3457 - 0.3585) / 0.3585]
 const D50_TO_D65: Matrix = [
@@ -31,18 +32,22 @@ export function parse(color: string): Oklch {
   const value = color.trim()
   const hex = HEX.exec(value)?.[1]
   if (hex) {
-    const digits = hex.length === 3 ? [...hex].map(d => d + d).join('') : hex
+    const digits = hex.length < 6 ? [...hex].map(d => d + d).join('') : hex
     const rgb = [0, 2, 4].map(i => Number.parseInt(digits.slice(i, i + 2), 16) / 255) as Rgb
-    return fromLinear(rgb.map(toLinear) as Rgb)
+    return withAlpha(fromLinear(rgb.map(toLinear) as Rgb), digits.length === 8 ? Number.parseInt(digits.slice(6), 16) / 255 : 1)
   }
 
   const match = FUNCTION.exec(value)
   if (!match) {
-    throw new TypeError(`"${color}" is not a colour: use #rrggbb, rgb(), lab(), lch(), oklab() or oklch()`)
+    throw new TypeError(`"${color}" is not a colour: use #rrggbb, #rrggbbaa, rgb(), lab(), lch(), oklab() or oklch()`)
   }
 
-  const [, space = '', x = '', xUnit, y = '', yUnit, z = '', zUnit] = match
-  return fromSpace(space.toLowerCase(), [Number(x), xUnit], [Number(y), yUnit], [Number(z), zUnit])
+  const [, space = '', x = '', xUnit, y = '', yUnit, z = '', zUnit, alpha = '1', alphaUnit] = match
+  return withAlpha(fromSpace(space.toLowerCase(), [Number(x), xUnit], [Number(y), yUnit], [Number(z), zUnit]), alphaUnit ? Number(alpha) / 100 : Number(alpha))
+}
+
+function withAlpha(color: Oklch, alpha: number): Oklch {
+  return alpha >= 1 ? color : { ...color, alpha: Math.max(0, alpha) }
 }
 
 function fromSpace(space: string, [x, xUnit]: Channel, [y, yUnit]: Channel, [z, zUnit]: Channel): Oklch {
@@ -85,17 +90,36 @@ function multiply([first, second, third]: Matrix, [a, b, c]: Channels): Channels
   return [first, second, third].map(([p, q, r]) => p * a + q * b + r * c) as Channels
 }
 
-export function format({ l, c, h }: Oklch): string {
-  return `oklch(${round(l, 4)} ${round(c, 4)} ${round(c < 0.0005 ? 0 : h, 2)})`
+export function format({ l, c, h, alpha = 1 }: Oklch): string {
+  return `oklch(${round(l, 4)} ${round(c, 4)} ${round(c < 0.0005 ? 0 : h, 2)}${alpha < 1 ? ` / ${round(alpha, 4)}` : ''})`
 }
 
-export function contrast(a: string, b: string): number {
-  const [la, lb] = [luminance(a), luminance(b)]
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+export function contrast(foreground: string, background: string, page?: string): number {
+  const below = page === undefined ? solid(background) : over(background, solid(page))
+  const [front, back] = [luminanceOf(over(foreground, below)), luminanceOf(below)]
+  return (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05)
 }
 
 export function luminance(color: string): number {
-  const [r, g, b] = clip(toLinearRgb(parse(color)))
+  return luminanceOf(solid(color))
+}
+
+function solid(color: string): Rgb {
+  const parsed = parse(color)
+  if (parsed.alpha !== undefined) {
+    throw new TypeError(`"${color}" is transparent: give the colour under it, contrast(foreground, background, page)`)
+  }
+  return clip(toLinearRgb(parsed))
+}
+
+function over(color: string, below: Rgb): Rgb {
+  const parsed = parse(color)
+  const { alpha = 1 } = parsed
+  const front = clip(toLinearRgb(parsed))
+  return alpha === 1 ? front : front.map((channel, at) => toLinear(fromLinearChannel(channel) * alpha + fromLinearChannel(below[at] as number) * (1 - alpha))) as Rgb
+}
+
+function luminanceOf([r, g, b]: Rgb): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 

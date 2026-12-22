@@ -34,7 +34,7 @@
 - `createTheme(material, { primary: 'teal', surface: 'stone', density: 'compact' })` сохраняет контраст: каждый пресет проверен тестами с каждым цветом и каждым серым в обеих схемах, текст от 4,5:1 до 7:1, края и фокус от 3:1
 - Три уровня токенов: `primitive`, `semantic` со схемами `light` и `dark`, компоненты; `{primary.600}` становится `var(--m-primary-600)`, ссылка в никуда роняет сборку
 - `light-dark(a, b)` в любом токене, `extend` для своих токенов, `css` с `dt('button.radius')` для правил пресета, `dt()` для токена в JavaScript
-- `toCss()` пишет статичный CSS в каскадный слой, тёмная схема по системе, по `data-theme` или по обоим; `scope` даёт части страницы свою тему
+- `toCss()` пишет статичный CSS в каскадный слой, тёмная схема по системе, по `data-theme` или по обоим; `scope` даёт части страницы свою тему, `base` оставляет в ней только отличия от другого пресета: 848 байт вместо 26 222 при смене плотности
 - Ни зависимостей, ни фреймворка: CSS собирается в Node, при сборке или сервером
 
 ## Зачем
@@ -86,6 +86,36 @@ const css = toCss(branded, { dark: 'system' })
 
 Каждый пресет перечисляет файлы своих шрифтов в `options.fonts`; `@momo-framework/nuxt` подключает те, что установлены.
 
+## Storybook
+
+У всех Storybook в Momo UI одна настройка, её может взять и ваш пакет. `.storybook/main.ts` и `.storybook/preview.ts`:
+
+```ts
+import { fileURLToPath } from 'node:url'
+import { momoStorybook } from '@momo-framework/themes/storybook/main'
+
+export default momoStorybook({
+  root: fileURLToPath(new URL('..', import.meta.url)),
+})
+```
+
+```ts
+import { applyPreset } from '@momo-framework/ui'
+import { momoPreview } from '@momo-framework/themes/storybook/preview'
+import '@momo-framework/themes/storybook/stories.css'
+import '@momo-framework/themes/storybook/docs.css'
+
+export default { ...momoPreview({ paint: applyPreset }), tags: ['autodocs'] }
+```
+
+- Панель меняет пресет, основной цвет, поверхности, плотность, волну, поля, схему, направление и язык каждой истории
+- `follow(app, config)` из `storybook/preview` передаёт приложению язык панели и перестаёт, когда приложение размонтировано
+- `virtual:momo-story-icons` содержит только те иконки Lucide, которые названы в историях
+- `momoManager(site)` из `storybook/manager` красит рамку Storybook и переводит её на русский
+- `tags` остаются в самом `preview.ts`: Storybook читает их из исходника файла, а не из результата вызова
+
+Нужны Storybook 11 и Vue 3.5. Storybook, Vue, React и `@iconify-json/lucide` указаны как необязательные peer-зависимости, поэтому приложение, которому нужны только токены, их не ставит.
+
 ## Разработка
 
 ```bash
@@ -98,7 +128,7 @@ pnpm run build
 
 ## Статус
 
-0.4, поддерживается. Публичный API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, пресеты и типы. Имена токенов ещё могут измениться до 1.0.
+0.5, поддерживается. Публичный API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, пресеты и типы. Имена токенов ещё могут измениться до 1.0.
 
 ## Лицензия
 

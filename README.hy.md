@@ -34,7 +34,7 @@
 - `createTheme(material, { primary: 'teal', surface: 'stone', density: 'compact' })` պահպանում է կոնտրաստը․ յուրաքանչյուր պրեսեթ թեստավորված է յուրաքանչյուր գույնով և մոխրագույնով երկու սխեմաներում, տեքստը 4,5:1-ից մինչև 7:1, եզրերն ու ֆոկուսը 3:1-ից
 - Տոկենների երեք մակարդակ․ `primitive`, `semantic`՝ `light` և `dark` սխեմաներով, կոմպոնենտներ․ `{primary.600}`-ը դառնում է `var(--m-primary-600)`, գոյություն չունեցող հղումը կանգնեցնում է build-ը
 - `light-dark(a, b)` ցանկացած տոկենում, `extend` սեփական տոկենների համար, `css`՝ `dt('button.radius')`-ով պրեսեթի կանոնների համար, `dt()` տոկենի համար JavaScript-ում
-- `toCss()`-ը գրում է ստատիկ CSS cascade layer-ում, մութ սխեման ըստ համակարգի, ըստ `data-theme`-ի կամ երկուսի․ `scope`-ը էջի մի մասին տալիս է իր թեման
+- `toCss()`-ը գրում է ստատիկ CSS cascade layer-ում, մութ սխեման ըստ համակարգի, ըստ `data-theme`-ի կամ երկուսի․ `scope`-ը էջի մի մասին տալիս է իր թեման, `base`-ը դրանում թողնում է միայն մյուս պրեսեթից տարբերվողը՝ 848 բայթ 26 222-ի փոխարեն խտությունը փոխելիս
 - Ոչ կախվածություններ, ոչ ֆրեյմվորք․ CSS-ը հավաքվում է Node-ում, build-ի ժամանակ կամ սերվերում
 
 ## Ինչու
@@ -86,6 +86,36 @@ const css = toCss(branded, { dark: 'system' })
 
 Յուրաքանչյուր պրեսեթ իր տառատեսակների ֆայլերը թվարկում է `options.fonts`-ում․ `@momo-framework/nuxt`-ը միացնում է տեղադրվածները։
 
+## Storybook
+
+Momo UI-ի բոլոր Storybook-ներն ունեն մեկ կարգավորում, այն կարող է վերցնել նաև ձեր փաթեթը։ `.storybook/main.ts` և `.storybook/preview.ts`․
+
+```ts
+import { fileURLToPath } from 'node:url'
+import { momoStorybook } from '@momo-framework/themes/storybook/main'
+
+export default momoStorybook({
+  root: fileURLToPath(new URL('..', import.meta.url)),
+})
+```
+
+```ts
+import { applyPreset } from '@momo-framework/ui'
+import { momoPreview } from '@momo-framework/themes/storybook/preview'
+import '@momo-framework/themes/storybook/stories.css'
+import '@momo-framework/themes/storybook/docs.css'
+
+export default { ...momoPreview({ paint: applyPreset }), tags: ['autodocs'] }
+```
+
+- Վահանակը փոխում է յուրաքանչյուր պատմության պրեսեթը, հիմնական գույնը, մակերեսները, խտությունը, ալիքը, դաշտերը, սխեման, ուղղությունը և լեզուն
+- `follow(app, config)`-ը `storybook/preview`-ից հավելվածին փոխանցում է վահանակի լեզուն և դադարում է, երբ հավելվածն անջատվում է
+- `virtual:momo-story-icons`-ը պարունակում է միայն Lucide-ի այն պատկերակները, որոնք նշված են պատմություններում
+- `momoManager(site)`-ը `storybook/manager`-ից գունավորում է Storybook-ի շրջանակը և թարգմանում այն ռուսերեն
+- `tags`-ը մնում է հենց `preview.ts`-ում․ Storybook-ը դրանք կարդում է ֆայլի սկզբնական կոդից, ոչ թե կանչի արդյունքից
+
+Պետք են Storybook 11 և Vue 3.5։ Storybook-ը, Vue-ն, React-ը և `@iconify-json/lucide`-ը ոչ պարտադիր peer կախվածություններ են, ուստի միայն տոկեններ օգտագործող հավելվածը դրանք չի տեղադրում։
+
 ## Մշակում
 
 ```bash
@@ -98,7 +128,7 @@ pnpm run build
 
 ## Կարգավիճակ
 
-0.4, աջակցվում է։ Հանրային API․ `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, պրեսեթները և տիպերը։ Տոկենների անունները կարող են փոխվել մինչև 1.0։
+0.5, աջակցվում է։ Հանրային API․ `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, պրեսեթները և տիպերը։ Տոկենների անունները կարող են փոխվել մինչև 1.0։
 
 ## Լիցենզիա
 
