@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `virtual:momo-story-icons` gives a Storybook the Lucide icons that its stories name instead of the whole set.
 - Optional peers for these entries: `storybook`, `@storybook/vue3-vite`, `@storybook/addon-docs`, `vue`, `react`, `@iconify-json/lucide`. The tokens still need none of them.
 
+### Changed
+
+- The package no longer holds source maps, so the archive is 58 KB instead of 83 KB. The sources are in the repository under the tag of the release.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added
