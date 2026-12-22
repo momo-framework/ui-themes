@@ -34,7 +34,7 @@
 - `createTheme(material, { primary: 'teal', surface: 'stone', density: 'compact' })` պահպանում է կոնտրաստը․ յուրաքանչյուր պրեսեթ թեստավորված է յուրաքանչյուր գույնով և մոխրագույնով երկու սխեմաներում, տեքստը 4,5:1-ից մինչև 7:1, եզրերն ու ֆոկուսը 3:1-ից
 - Տոկենների երեք մակարդակ․ `primitive`, `semantic`՝ `light` և `dark` սխեմաներով, կոմպոնենտներ․ `{primary.600}`-ը դառնում է `var(--m-primary-600)`, գոյություն չունեցող հղումը կանգնեցնում է build-ը
 - `light-dark(a, b)` ցանկացած տոկենում, `extend` սեփական տոկենների համար, `css`՝ `dt('button.radius')`-ով պրեսեթի կանոնների համար, `dt()` տոկենի համար JavaScript-ում
-- `toCss()`-ը գրում է ստատիկ CSS cascade layer-ում, մութ սխեման ըստ համակարգի, ըստ `data-theme`-ի կամ երկուսի․ `scope`-ը էջի մի մասին տալիս է իր թեման
+- `toCss()`-ը գրում է ստատիկ CSS cascade layer-ում, մութ սխեման ըստ համակարգի, ըստ `data-theme`-ի կամ երկուսի․ `scope`-ը էջի մի մասին տալիս է իր թեման, `base`-ը դրանում թողնում է միայն մյուս պրեսեթից տարբերվողը՝ 848 բայթ 26 222-ի փոխարեն խտությունը փոխելիս
 - Ոչ կախվածություններ, ոչ ֆրեյմվորք․ CSS-ը հավաքվում է Node-ում, build-ի ժամանակ կամ սերվերում
 
 ## Ինչու
@@ -98,7 +98,7 @@ pnpm run build
 
 ## Կարգավիճակ
 
-0.4, աջակցվում է։ Հանրային API․ `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, պրեսեթները և տիպերը։ Տոկենների անունները կարող են փոխվել մինչև 1.0։
+0.5, աջակցվում է։ Հանրային API․ `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, պրեսեթները և տիպերը։ Տոկենների անունները կարող են փոխվել մինչև 1.0։
 
 ## Լիցենզիա
 

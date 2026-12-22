@@ -25,6 +25,25 @@ describe('tokens', () => {
     expect(() => flatten(broken)).toThrow('material: button.radius refers to {radius.huge}, which no token defines')
   })
 
+  it('names the scheme where a reference leads nowhere', () => {
+    const half = { ...material, components: { ...material.components, mark: { colorScheme: { light: { ink: '#000' } }, text: '{mark.ink}' } } }
+
+    expect(() => toCss(half)).toThrow('material: mark.text refers to {mark.ink}, which the dark scheme does not define')
+    expect(() => toCss({ ...half, components: { ...half.components, mark: { colorScheme: { light: { ink: '#000' } }, css: 'a { color: dt(\'mark.ink\') }' } } })).toThrow('css refers to {mark.ink}, which the dark scheme')
+  })
+
+  it('finds a cycle before it writes any css', () => {
+    const loop = definePreset(material, { extend: { one: { a: '{one.b}', b: '{one.a}' } } })
+
+    expect(() => toCss(loop)).toThrow('material: one.a -> one.b -> one.a is a cycle in the light scheme')
+  })
+
+  it('names both paths that give one variable', () => {
+    const twice = definePreset(material, { extend: { 'fooBar': '1px', 'foo-bar': '2px' } })
+
+    expect(() => toCss(twice)).toThrow('material: fooBar and foo-bar are both --m-foo-bar')
+  })
+
   it('merges overrides at every depth and keeps the rest', () => {
     const custom = definePreset(material, { name: 'clinic', semantic: { radius: { control: '0' } } })
 
@@ -138,5 +157,30 @@ describe('scoped css', () => {
     expect(css).toContain('  [data-momo-theme="a"] {\n    color-scheme: light;')
     expect(css).toContain(':root[data-theme="dark"] [data-momo-theme="a"] {')
     expect(css).toContain('[data-momo-theme="a"][data-theme="dark"] {')
+  })
+
+  it('writes against a base only what differs and what is built from it', () => {
+    const scope = '[data-momo-theme="a"]'
+    const compact = toCss(createTheme(material, { density: 'compact' }), { scope, base: material })
+
+    expect(compact).toContain('--m-control-height-md: 2rem;')
+    expect(compact).not.toContain('--m-primary-600')
+    expect(compact).not.toContain('color-scheme')
+    expect(compact.length).toBeLessThan(toCss(material, { scope }).length / 5)
+    expect(toCss(material, { scope, base: material })).toBe('')
+
+    const light = definePreset(material, { semantic: { colorScheme: { light: { primary: { solid: '#123456' } } } } })
+    const css = toCss(light, { scope, base: material })
+    expect(css).toContain('--m-switch-track-checked: var(--m-primary-solid);')
+    expect(css).toContain(`:root[data-theme="dark"] ${scope} {`)
+    expect(css.match(/--m-primary-solid:/g)).toHaveLength(5)
+  })
+
+  it('keeps the rules of a preset inside its scope and out of a scope in it', () => {
+    const own = definePreset(material, { css: '.m-button { letter-spacing: 1px }' })
+
+    expect(toCss(own, { scope: '[data-momo-theme="a"]' })).toContain('@scope ([data-momo-theme="a"]) to (:scope [data-momo-theme]) {\n    .m-button')
+    expect(toCss(own, { scope: '.widget' })).toContain('@scope (.widget) {')
+    expect(toCss(own)).not.toContain('@scope')
   })
 })

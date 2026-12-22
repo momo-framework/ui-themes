@@ -1,4 +1,4 @@
-import { DEFAULT_PREFIX, flatten } from './tokens.ts'
+import { changes, DEFAULT_PREFIX, flatten } from './tokens.ts'
 import type { Preset } from './types.ts'
 
 export interface CssOptions {
@@ -7,16 +7,20 @@ export interface CssOptions {
   root?: string
   scope?: string
   layer?: string | false
+  base?: Preset
 }
 
 export function toCss(preset: Preset, options: CssOptions = {}): string {
   const { prefix = DEFAULT_PREFIX, dark = 'system', root = ':root', layer = 'momo.tokens' } = options
-  const flat = flatten(preset, prefix)
+  const flat = options.base ? changes(flatten(preset, prefix), flatten(options.base, prefix)) : flatten(preset, prefix)
 
   const block = (selector: string, vars: Map<string, string>, scheme?: 'light' | 'dark') => {
     const lines = [...vars].map(([name, value]) => `  ${name}: ${value};`)
-    if (scheme) {
+    if (scheme && !options.base) {
       lines.unshift(`  color-scheme: ${scheme};`)
+    }
+    if (options.base && vars.size === 0) {
+      return ''
     }
     return `${selector} {\n${lines.join('\n')}\n}`
   }
@@ -28,7 +32,8 @@ export function toCss(preset: Preset, options: CssOptions = {}): string {
 
   if (dark === 'system' || dark === 'media') {
     const on = dark === 'system' ? `${root}:not([data-theme="light"])` : root
-    rules.push(`@media (prefers-color-scheme: dark) {\n${indent(darkOn(inside(on)))}\n}`)
+    const rule = darkOn(inside(on))
+    rules.push(rule && `@media (prefers-color-scheme: dark) {\n${indent(rule)}\n}`)
   }
   if (dark === 'system' || dark === 'attribute') {
     rules.push(darkOn(inside(`${root}[data-theme="dark"]`)))
@@ -37,12 +42,18 @@ export function toCss(preset: Preset, options: CssOptions = {}): string {
     rules.push(block(`${scope}[data-theme="light"]`, flat.light, 'light'), darkOn(`${scope}[data-theme="dark"]`))
   }
 
-  const css = rules.join('\n\n')
-  const tokens = layer === false ? `${css}\n` : `@layer ${layer} {\n${indent(css)}\n}\n`
+  const css = rules.filter(Boolean).join('\n\n')
+  const tokens = css === '' ? '' : layer === false ? `${css}\n` : `@layer ${layer} {\n${indent(css)}\n}\n`
   if (!flat.css) {
     return tokens
   }
-  return layer === false ? `${tokens}\n${flat.css}\n` : `${tokens}\n@layer momo.preset {\n${indent(flat.css)}\n}\n`
+  const own = scope ? `@scope (${scope})${limitOf(scope)} {\n${indent(flat.css)}\n}` : flat.css
+  return layer === false ? `${tokens}\n${own}\n` : `${tokens}\n@layer momo.preset {\n${indent(own)}\n}\n`
+}
+
+function limitOf(scope: string): string {
+  const attribute = /^\[([\w-]+)(?:=[^\]]*)?\]$/.exec(scope)?.[1]
+  return attribute ? ` to (:scope [${attribute}])` : ''
 }
 
 function indent(text: string): string {

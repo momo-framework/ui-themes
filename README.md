@@ -34,7 +34,7 @@
 - `createTheme(material, { primary: 'teal', surface: 'stone', density: 'compact' })` keeps the contrast: every preset is tested with every colour and every grey in both schemes, text from 4.5:1 to 7:1, edges and focus from 3:1
 - Three levels of tokens: `primitive`, `semantic` with `light` and `dark`, components; `{primary.600}` becomes `var(--m-primary-600)`, a reference to nothing fails the build
 - `light-dark(a, b)` in any token, `extend` for tokens of your own, `css` with `dt('button.radius')` for rules a preset adds, `dt()` for a token in JavaScript
-- `toCss()` writes a static stylesheet in a cascade layer, dark mode by OS, by `data-theme` or both; `scope` gives a part of the page its own theme
+- `toCss()` writes a static stylesheet in a cascade layer, dark mode by OS, by `data-theme` or both; `scope` gives a part of the page its own theme, `base` leaves in it only what differs from another preset: 848 bytes instead of 26,222 for a change of density
 - No runtime dependencies and no framework: the CSS is built in Node, at build time or by a server
 
 ## Why
@@ -98,7 +98,7 @@ pnpm run build
 
 ## Status
 
-0.4, maintained. Public API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, the presets and the types. Token names may still change before 1.0.
+0.5, maintained. Public API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, the presets and the types. Token names may still change before 1.0.
 
 ## License
 

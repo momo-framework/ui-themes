@@ -34,7 +34,7 @@
 - `createTheme(material, { primary: 'teal', surface: 'stone', density: 'compact' })` сохраняет контраст: каждый пресет проверен тестами с каждым цветом и каждым серым в обеих схемах, текст от 4,5:1 до 7:1, края и фокус от 3:1
 - Три уровня токенов: `primitive`, `semantic` со схемами `light` и `dark`, компоненты; `{primary.600}` становится `var(--m-primary-600)`, ссылка в никуда роняет сборку
 - `light-dark(a, b)` в любом токене, `extend` для своих токенов, `css` с `dt('button.radius')` для правил пресета, `dt()` для токена в JavaScript
-- `toCss()` пишет статичный CSS в каскадный слой, тёмная схема по системе, по `data-theme` или по обоим; `scope` даёт части страницы свою тему
+- `toCss()` пишет статичный CSS в каскадный слой, тёмная схема по системе, по `data-theme` или по обоим; `scope` даёт части страницы свою тему, `base` оставляет в ней только отличия от другого пресета: 848 байт вместо 26 222 при смене плотности
 - Ни зависимостей, ни фреймворка: CSS собирается в Node, при сборке или сервером
 
 ## Зачем
@@ -98,7 +98,7 @@ pnpm run build
 
 ## Статус
 
-0.4, поддерживается. Публичный API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, пресеты и типы. Имена токенов ещё могут измениться до 1.0.
+0.5, поддерживается. Публичный API: `createTheme`, `createPreset`, `definePreset`, `palette`, `neutral`, `colors`, `surfaces`, `toCss`, `flatten`, `resolve`, `dt`, `token`, `variable`, `contrast`, пресеты и типы. Имена токенов ещё могут измениться до 1.0.
 
 ## Лицензия
 

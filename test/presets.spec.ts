@@ -19,6 +19,12 @@ const PAIRS: [string, string, number][] = [
   ['border-strong', 'surface-base', 3],
   ['focus-ring', 'surface-canvas', 3],
   ['focus-ring', 'surface-base', 3],
+  ['focus-ring', 'surface-raised', 3],
+  ['focus-ring', 'surface-overlay', 3],
+  ['focus-ring', 'surface-modal', 3],
+  ['negative-text', 'surface-modal', 4.5],
+  ['negative-solid', 'surface-base', 3],
+  ['negative-solid', 'surface-modal', 3],
   ...['primary', 'neutral', 'positive', 'negative', 'warning', 'info'].flatMap((tone): [string, string, number][] => [
     [`${tone}-contrast`, `${tone}-solid`, 4.5],
     [`${tone}-contrast`, `${tone}-solid-hover`, 4.5],
@@ -55,8 +61,10 @@ describe.each(Object.values(presets))('$name', (preset) => {
     const themes = [
       ...Object.keys(colors).map(primary => createTheme(preset, { primary })),
       ...Object.keys(surfaces).map(surface => createTheme(preset, { surface: surface as keyof typeof surfaces })),
+      ...['#c2185b', '#ffeb3b', '#00e5ff', '#101010', 'oklch(0.9 0.3 130)'].map(primary => createTheme(preset, { primary })),
+      ...[{ hue: 330, chroma: 0.03 }, { hue: 90, chroma: 0.03 }].map(surface => createTheme(preset, { surface })),
     ]
-    const found = themes.flatMap(theme => (['light', 'dark'] as const).flatMap(scheme => failures(theme, scheme).map(f => `${theme.options.primary}/${String(theme.options.surface)} ${scheme}: ${f}`)))
+    const found = themes.flatMap(theme => (['light', 'dark'] as const).flatMap(scheme => failures(theme, scheme).map(f => `${theme.options.primary}/${JSON.stringify(theme.options.surface)} ${scheme}: ${f}`)))
 
     expect(found).toEqual([])
   })
@@ -159,6 +167,24 @@ describe('like PrimeVue, and past it', () => {
     })
 
     expect(found).toEqual([])
+  })
+
+  it('gives the roles of the preset back when noir gives way to a colour', () => {
+    for (const preset of Object.values(presets)) {
+      const back = createTheme(createTheme(createTheme(preset, { primary: 'noir' }), { primary: 'noir' }), { primary: 'blue' })
+      for (const scheme of ['light', 'dark'] as const) {
+        expect(resolve(back, scheme), `${preset.name} ${scheme}`).toEqual(resolve(createTheme(preset, { primary: 'blue' }), scheme))
+      }
+    }
+  })
+
+  it('takes one grey for both schemes after a pair of greys', () => {
+    for (const preset of Object.values(presets)) {
+      const back = createTheme(createTheme(preset, { surface: { light: 'stone', dark: 'slate' } }), { surface: 'zinc' })
+      for (const scheme of ['light', 'dark'] as const) {
+        expect(resolve(back, scheme), `${preset.name} ${scheme}`).toEqual(resolve(createTheme(preset, { surface: 'zinc' }), scheme))
+      }
+    }
   })
 
   it('takes a different grey in the dark scheme', () => {

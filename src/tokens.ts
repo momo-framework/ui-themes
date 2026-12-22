@@ -57,16 +57,17 @@ export function flatten(preset: Preset, prefix = DEFAULT_PREFIX): Flat {
     }
   }
 
-  const known = new Set([...common.keys(), ...light.keys(), ...dark.keys()].map(path => variable(path.split('.'), prefix)))
+  const names = namesOf(preset, [common, light, dark], prefix)
   const reference = (where: string) => (ref: string) => {
-    const name = variable(ref.split('.'), prefix)
-    if (!known.has(name)) {
+    const name = names.get(ref) ?? variable(ref.split('.'), prefix)
+    if (!defined.has(name)) {
       throw new ReferenceError(`${preset.name}: ${where} refers to {${ref}}, which no token defines`)
     }
     return `var(${name})`
   }
+  const defined = new Set(names.values())
   const toCss = (map: Map<string, string>) => new Map([...map].map(([path, value]) => [
-    variable(path.split('.'), prefix),
+    names.get(path) as string,
     value.replace(REFERENCE, (_, ref: string) => reference(path)(ref)),
   ]))
 
@@ -76,7 +77,62 @@ export function flatten(preset: Preset, prefix = DEFAULT_PREFIX): Flat {
   ]
   const styles = sources.map(([where, css]) => css.replace(DT, (_, ref: string) => reference(where)(ref)).trim())
 
-  return { common: toCss(common), light: toCss(light), dark: toCss(dark), css: styles.join('\n\n') }
+  const flat = { common: toCss(common), light: toCss(light), dark: toCss(dark), css: styles.join('\n\n') }
+  const paths = new Map([...names].map(([path, name]) => [name, path]))
+  for (const scheme of ['light', 'dark'] as const) {
+    checkScheme(preset, scheme, new Map([...flat.common, ...flat[scheme]]), paths, flat.css)
+  }
+  return flat
+}
+
+function namesOf(preset: Preset, maps: Map<string, string>[], prefix: string): Map<string, string> {
+  const names = new Map<string, string>()
+  const paths = new Map<string, string>()
+  for (const path of maps.flatMap(map => [...map.keys()])) {
+    const name = variable(path.split('.'), prefix)
+    const other = paths.get(name)
+    if (other !== undefined && other !== path) {
+      throw new RangeError(`${preset.name}: ${other} and ${path} are both ${name}`)
+    }
+    paths.set(name, path)
+    names.set(path, name)
+  }
+  return names
+}
+
+const VARIABLE = /var\((--[\w-]+)\)/g
+
+const referencesOf = (value: string, known: Map<string, unknown>) => [...value.matchAll(VARIABLE)].map(match => match[1] as string).filter(name => known.has(name))
+
+function checkScheme(preset: Preset, scheme: 'light' | 'dark', vars: Map<string, string>, paths: Map<string, string>, css: string): void {
+  const pathOf = (name: string) => paths.get(name) as string
+  const missing = (where: string, name: string) => new ReferenceError(`${preset.name}: ${where} refers to {${pathOf(name)}}, which the ${scheme} scheme does not define`)
+  const done = new Set<string>()
+
+  const visit = (name: string, trail: string[]): void => {
+    if (trail.includes(name)) {
+      throw new ReferenceError(`${preset.name}: ${[...trail.slice(trail.indexOf(name)), name].map(pathOf).join(' -> ')} is a cycle in the ${scheme} scheme`)
+    }
+    if (done.has(name)) {
+      return
+    }
+    for (const next of referencesOf(vars.get(name) as string, paths)) {
+      if (!vars.has(next)) {
+        throw missing(pathOf(name), next)
+      }
+      visit(next, [...trail, name])
+    }
+    done.add(name)
+  }
+
+  for (const name of vars.keys()) {
+    visit(name, [])
+  }
+  for (const name of referencesOf(css, paths)) {
+    if (!vars.has(name)) {
+      throw missing('css', name)
+    }
+  }
 }
 
 const DT = /dt\(\s*['"]([\w.-]+)['"]\s*\)/g
@@ -108,8 +164,9 @@ export function dt(path: string, preset?: Preset, prefix = DEFAULT_PREFIX): Toke
   const name = variable(path.split('.'), prefix)
   const info: TokenInfo = { name, variable: `var(${name})` }
   if (preset) {
-    const light = resolve(preset, 'light', prefix).get(name)
-    const dark = resolve(preset, 'dark', prefix).get(name)
+    const values = valuesOf(preset, prefix)
+    const light = values.light.get(name)
+    const dark = values.dark.get(name)
     if (light === undefined || dark === undefined) {
       throw new ReferenceError(`${preset.name}: no token ${path}`)
     }
@@ -118,31 +175,63 @@ export function dt(path: string, preset?: Preset, prefix = DEFAULT_PREFIX): Toke
   return info
 }
 
-export function resolve(preset: Preset, scheme: 'light' | 'dark', prefix = DEFAULT_PREFIX): Map<string, string> {
+interface Values {
+  light: Map<string, string>
+  dark: Map<string, string>
+}
+
+const snapshots = new WeakMap<Preset, Map<string, Values>>()
+
+function valuesOf(preset: Preset, prefix: string): Values {
+  const byPrefix = snapshots.get(preset) ?? new Map<string, Values>()
+  const known = byPrefix.get(prefix)
+  if (known) {
+    return known
+  }
   const flat = flatten(preset, prefix)
+  const values = { light: valuesIn(flat, 'light'), dark: valuesIn(flat, 'dark') }
+  snapshots.set(preset, byPrefix.set(prefix, values))
+  return values
+}
+
+export function resolve(preset: Preset, scheme: 'light' | 'dark', prefix = DEFAULT_PREFIX): Map<string, string> {
+  return new Map(valuesOf(preset, prefix)[scheme])
+}
+
+function valuesIn(flat: Flat, scheme: 'light' | 'dark'): Map<string, string> {
   const vars = new Map([...flat.common, ...flat[scheme]])
   const cache = new Map<string, string>()
 
-  const value = (name: string, seen: string[]): string => {
+  const value = (name: string): string => {
     const cached = cache.get(name)
     if (cached !== undefined) {
       return cached
     }
-    if (seen.includes(name)) {
-      throw new ReferenceError(`${preset.name}: ${[...seen, name].join(' -> ')} is a cycle`)
-    }
-
-    const raw = vars.get(name)
-    if (raw === undefined) {
-      throw new ReferenceError(`${preset.name}: ${name} is not defined in the ${scheme} scheme`)
-    }
-
-    const out = raw.replace(new RegExp(`var\\((--${prefix}-[\\w-]+)\\)`, 'g'), (_, ref: string) => value(ref, [...seen, name]))
+    const out = (vars.get(name) as string).replace(VARIABLE, (whole, ref: string) => (vars.has(ref) ? value(ref) : whole))
     cache.set(name, out)
     return out
   }
 
-  return new Map([...vars.keys()].map(name => [name, value(name, [])]))
+  return new Map([...vars.keys()].map(name => [name, value(name)]))
+}
+
+export function changes(flat: Flat, base: Flat): Flat {
+  const pick = (map: Map<string, string>, names: Set<string>) => new Map([...map].filter(([name]) => names.has(name)))
+  const own = (scheme: 'light' | 'dark') => {
+    const [now, before] = [flat, base].map(({ common, [scheme]: rest }) => new Map([...common, ...rest])) as [Map<string, string>, Map<string, string>]
+    const changed = new Set([...now].filter(([name, value]) => before.get(name) !== value).map(([name]) => name))
+    for (let size = -1; size !== changed.size;) {
+      size = changed.size
+      for (const [name, value] of now) {
+        if (!changed.has(name) && referencesOf(value, now).some(ref => changed.has(ref))) {
+          changed.add(name)
+        }
+      }
+    }
+    return changed
+  }
+  const changed = new Set([...own('light'), ...own('dark')])
+  return { common: pick(flat.common, changed), light: pick(flat.light, changed), dark: pick(flat.dark, changed), css: flat.css === base.css ? '' : flat.css }
 }
 
 function walk(tree: TokenTree, path: string[], out: Map<string, string>): void {
