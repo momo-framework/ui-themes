@@ -86,6 +86,36 @@ const css = toCss(branded, { dark: 'system' })
 
 Every preset lists the stylesheets of its fonts in `options.fonts`; `@momo-framework/nuxt` adds the ones that are installed.
 
+## Storybook
+
+The Storybooks of Momo UI share one setup, and a package of your own can take it. `.storybook/main.ts` and `.storybook/preview.ts`:
+
+```ts
+import { fileURLToPath } from 'node:url'
+import { momoStorybook } from '@momo-framework/themes/storybook/main'
+
+export default momoStorybook({
+  root: fileURLToPath(new URL('..', import.meta.url)),
+})
+```
+
+```ts
+import { applyPreset } from '@momo-framework/ui'
+import { momoPreview } from '@momo-framework/themes/storybook/preview'
+import '@momo-framework/themes/storybook/stories.css'
+import '@momo-framework/themes/storybook/docs.css'
+
+export default { ...momoPreview({ paint: applyPreset }), tags: ['autodocs'] }
+```
+
+- The toolbar changes the preset, primary, surface, density, ripple, fields, scheme, direction and language of every story
+- `follow(app, config)` from `storybook/preview` passes the language of the toolbar to an app and stops when the app unmounts
+- `virtual:momo-story-icons` holds only the Lucide icons that the stories name
+- `momoManager(site)` from `storybook/manager` paints the frame of Storybook and translates it into Russian
+- `tags` stay in `preview.ts` itself: Storybook reads them from the source of the file, not from the result of a call
+
+It needs Storybook 11 and Vue 3.5. Storybook, Vue, React and `@iconify-json/lucide` are optional peers, so an app that takes only the tokens installs none of them.
+
 ## Development
 
 ```bash

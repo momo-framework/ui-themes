@@ -86,6 +86,36 @@ const css = toCss(branded, { dark: 'system' })
 
 Յուրաքանչյուր պրեսեթ իր տառատեսակների ֆայլերը թվարկում է `options.fonts`-ում․ `@momo-framework/nuxt`-ը միացնում է տեղադրվածները։
 
+## Storybook
+
+Momo UI-ի բոլոր Storybook-ներն ունեն մեկ կարգավորում, այն կարող է վերցնել նաև ձեր փաթեթը։ `.storybook/main.ts` և `.storybook/preview.ts`․
+
+```ts
+import { fileURLToPath } from 'node:url'
+import { momoStorybook } from '@momo-framework/themes/storybook/main'
+
+export default momoStorybook({
+  root: fileURLToPath(new URL('..', import.meta.url)),
+})
+```
+
+```ts
+import { applyPreset } from '@momo-framework/ui'
+import { momoPreview } from '@momo-framework/themes/storybook/preview'
+import '@momo-framework/themes/storybook/stories.css'
+import '@momo-framework/themes/storybook/docs.css'
+
+export default { ...momoPreview({ paint: applyPreset }), tags: ['autodocs'] }
+```
+
+- Վահանակը փոխում է յուրաքանչյուր պատմության պրեսեթը, հիմնական գույնը, մակերեսները, խտությունը, ալիքը, դաշտերը, սխեման, ուղղությունը և լեզուն
+- `follow(app, config)`-ը `storybook/preview`-ից հավելվածին փոխանցում է վահանակի լեզուն և դադարում է, երբ հավելվածն անջատվում է
+- `virtual:momo-story-icons`-ը պարունակում է միայն Lucide-ի այն պատկերակները, որոնք նշված են պատմություններում
+- `momoManager(site)`-ը `storybook/manager`-ից գունավորում է Storybook-ի շրջանակը և թարգմանում այն ռուսերեն
+- `tags`-ը մնում է հենց `preview.ts`-ում․ Storybook-ը դրանք կարդում է ֆայլի սկզբնական կոդից, ոչ թե կանչի արդյունքից
+
+Պետք են Storybook 11 և Vue 3.5։ Storybook-ը, Vue-ն, React-ը և `@iconify-json/lucide`-ը ոչ պարտադիր peer կախվածություններ են, ուստի միայն տոկեններ օգտագործող հավելվածը դրանք չի տեղադրում։
+
 ## Մշակում
 
 ```bash

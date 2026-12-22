@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-22
+
+### Added
+
+- The Storybook setup of Momo UI as entries of the package: `storybook/main`, `storybook/preview`, `storybook/manager`, `storybook/docs`, `storybook/language`, `storybook/icons` and two stylesheets, `storybook/stories.css` and `storybook/docs.css`. Eight repositories kept a copy each.
+- `virtual:momo-story-icons` gives a Storybook the Lucide icons that its stories name instead of the whole set.
+- Optional peers for these entries: `storybook`, `@storybook/vue3-vite`, `@storybook/addon-docs`, `vue`, `react`, `@iconify-json/lucide`. The tokens still need none of them.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

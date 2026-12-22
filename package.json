@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/themes",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Design tokens of Momo UI: twenty three design languages as presets, primary and surface chosen apart, light and dark schemes, static CSS variables",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
@@ -10,7 +10,9 @@
     "url": "git+https://github.com/momo-framework/ui-themes.git"
   },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "packageManager": "pnpm@11.17.0",
   "engines": {
     "node": ">=22"
@@ -20,6 +22,35 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./storybook/docs": {
+      "types": "./dist/storybook/docs.d.ts",
+      "import": "./dist/storybook/docs.js"
+    },
+    "./storybook/icons": {
+      "types": "./dist/storybook/icons.d.ts",
+      "import": "./dist/storybook/icons.js"
+    },
+    "./storybook/language": {
+      "types": "./dist/storybook/language.d.ts",
+      "import": "./dist/storybook/language.js"
+    },
+    "./storybook/main": {
+      "types": "./dist/storybook/main.d.ts",
+      "import": "./dist/storybook/main.js"
+    },
+    "./storybook/manager": {
+      "types": "./dist/storybook/manager.d.ts",
+      "import": "./dist/storybook/manager.js"
+    },
+    "./storybook/preview": {
+      "types": "./dist/storybook/preview.d.ts",
+      "import": "./dist/storybook/preview.js"
+    },
+    "./storybook/docs.css": "./dist/storybook/docs.css",
+    "./storybook/stories.css": "./dist/storybook/stories.css",
+    "./storybook/icons-module": {
+      "types": "./dist/storybook/icons-module.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -28,7 +59,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/storybook/*.css src/storybook/icons-module.d.ts dist/storybook/",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -37,12 +68,50 @@
   "publishConfig": {
     "access": "public"
   },
+  "peerDependencies": {
+    "@iconify-json/lucide": "^1.2.0",
+    "@storybook/addon-docs": "^11.0.0",
+    "@storybook/vue3-vite": "^11.0.0",
+    "react": "^19.0.0",
+    "storybook": "^11.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@iconify-json/lucide": {
+      "optional": true
+    },
+    "@storybook/addon-docs": {
+      "optional": true
+    },
+    "@storybook/vue3-vite": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "storybook": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@iconify-json/lucide": "^1.2.164",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/vue3-vite": "^11.0.2",
     "@stylistic/eslint-plugin": "^6.0.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "eslint": "^10.16.0",
+    "happy-dom": "^21.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "^11.0.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
   }
 }
