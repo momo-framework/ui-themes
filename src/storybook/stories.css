@@ -13,9 +13,9 @@
 .sb-momo--bleed.sb-momo--docs { height: 640px; overflow: hidden; }
 
 .sb-row { display: flex; flex-wrap: wrap; gap: var(--m-space-sm); align-items: center; }
-.sb-stack { display: grid; gap: var(--m-space-lg); }
-.sb-stack-sm { display: grid; gap: var(--m-space-sm); }
-.sb-form { display: grid; gap: var(--m-space-lg); max-width: 26rem; }
+.sb-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--m-space-lg); }
+.sb-stack-sm { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--m-space-sm); }
+.sb-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--m-space-lg); max-width: 26rem; }
 .sb-narrow { max-width: 40rem; }
 .sb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--m-space-lg); }
 .sb-caption { margin: 0; color: var(--m-text-subtle); font-size: var(--m-font-size-xs); font-weight: var(--m-font-weight-medium); }
