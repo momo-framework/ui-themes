@@ -215,11 +215,13 @@ function valuesIn(flat: Flat, scheme: 'light' | 'dark'): Map<string, string> {
   return new Map([...vars.keys()].map(name => [name, value(name)]))
 }
 
-export function changes(flat: Flat, base: Flat): Flat {
+export function changes(flat: Flat, bases: Flat[]): Flat {
   const pick = (map: Map<string, string>, names: Set<string>) => new Map([...map].filter(([name]) => names.has(name)))
+  const varsIn = ({ common, ...schemes }: Flat, scheme: 'light' | 'dark') => new Map([...common, ...schemes[scheme]])
   const own = (scheme: 'light' | 'dark') => {
-    const [now, before] = [flat, base].map(({ common, [scheme]: rest }) => new Map([...common, ...rest])) as [Map<string, string>, Map<string, string>]
-    const changed = new Set([...now].filter(([name, value]) => before.get(name) !== value).map(([name]) => name))
+    const now = varsIn(flat, scheme)
+    const before = bases.map(base => varsIn(base, scheme))
+    const changed = new Set([...now].filter(([name, value]) => before.some(vars => vars.get(name) !== value)).map(([name]) => name))
     for (let size = -1; size !== changed.size;) {
       size = changed.size
       for (const [name, value] of now) {
@@ -231,7 +233,7 @@ export function changes(flat: Flat, base: Flat): Flat {
     return changed
   }
   const changed = new Set([...own('light'), ...own('dark')])
-  return { common: pick(flat.common, changed), light: pick(flat.light, changed), dark: pick(flat.dark, changed), css: flat.css === base.css ? '' : flat.css }
+  return { common: pick(flat.common, changed), light: pick(flat.light, changed), dark: pick(flat.dark, changed), css: bases.every(base => base.css === flat.css) ? '' : flat.css }
 }
 
 function walk(tree: TokenTree, path: string[], out: Map<string, string>): void {

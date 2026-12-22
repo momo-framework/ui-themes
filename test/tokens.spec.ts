@@ -168,6 +168,7 @@ describe('scoped css', () => {
     expect(compact).not.toContain('color-scheme')
     expect(compact.length).toBeLessThan(toCss(material, { scope }).length / 5)
     expect(toCss(material, { scope, base: material })).toBe('')
+    expect(toCss(material, { scope, base: [material, createTheme(material, { density: 'compact' })] })).toContain('--m-control-height-md: 2.25rem;')
 
     const light = definePreset(material, { semantic: { colorScheme: { light: { primary: { solid: '#123456' } } } } })
     const css = toCss(light, { scope, base: material })

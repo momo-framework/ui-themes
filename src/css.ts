@@ -7,19 +7,20 @@ export interface CssOptions {
   root?: string
   scope?: string
   layer?: string | false
-  base?: Preset
+  base?: Preset | Preset[]
 }
 
 export function toCss(preset: Preset, options: CssOptions = {}): string {
   const { prefix = DEFAULT_PREFIX, dark = 'system', root = ':root', layer = 'momo.tokens' } = options
-  const flat = options.base ? changes(flatten(preset, prefix), flatten(options.base, prefix)) : flatten(preset, prefix)
+  const bases = options.base === undefined ? [] : [options.base].flat()
+  const flat = bases.length > 0 ? changes(flatten(preset, prefix), bases.map(base => flatten(base, prefix))) : flatten(preset, prefix)
 
   const block = (selector: string, vars: Map<string, string>, scheme?: 'light' | 'dark') => {
     const lines = [...vars].map(([name, value]) => `  ${name}: ${value};`)
-    if (scheme && !options.base) {
+    if (scheme && bases.length === 0) {
       lines.unshift(`  color-scheme: ${scheme};`)
     }
-    if (options.base && vars.size === 0) {
+    if (bases.length > 0 && vars.size === 0) {
       return ''
     }
     return `${selector} {\n${lines.join('\n')}\n}`

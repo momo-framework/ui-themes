@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `toCss(preset, { scope, base })` writes only the tokens that differ from `base` and the tokens built from them. A scope of `material` that changes the density takes 848 bytes instead of 26,222.
+- `toCss(preset, { scope, base })` writes only the tokens that differ from `base`, one preset or a list, and the tokens built from them. A scope of `material` that changes the density takes 848 bytes instead of 26,222.
 - `contrast(foreground, background, page)`: the third colour lies under a transparent background.
 - `parse()` reads `#rgba` and `#rrggbbaa` and returns `alpha` when the colour is transparent.
 
